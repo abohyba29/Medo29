@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Special Gift</title>
+    <style>
+        :root { --red: #d63031; --gold: #ffd700; --iron: #888; }
+        
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background: #0f0000; font-family: 'Segoe UI', sans-serif;
+            color: white; overflow-x: hidden;
+        }
+
+        .page {
+            display: none; width: 100vw; min-height: 100vh;
+            flex-direction: column; align-items: center;
+            text-align: center; box-sizing: border-box;
+        }
+        
+        .active { display: flex; }
+        #mainPage { padding: 40px 0; overflow-y: auto; }
+
+        /* حاوية القلب والجنزير */
+        .heart-container {
+            position: relative; width: 320px; height: 300px;
+            margin-bottom: 50px; flex-shrink: 0;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .heart-svg { width: 100%; height: 100%; z-index: 1; }
+        .heart-path { fill: var(--red); transition: 1.5s cubic-bezier(0.7, 0, 0.3, 1); }
+
+        /* الجنزير المطور */
+        .chain-wrapper {
+            position: absolute; width: 110%; height: 40px;
+            z-index: 10; pointer-events: none;
+            display: flex; justify-content: center; align-items: center;
+            transition: 1s ease-in;
+        }
+
+        .chain-link {
+            width: 40px; height: 20px;
+            border: 5px solid #555; border-radius: 15px;
+            background: linear-gradient(to bottom, #777, #333);
+            margin: -2px; box-shadow: inset 0 0 5px #000;
+        }
+
+        /* القفل */
+        .main-lock {
+            position: absolute; font-size: 60px; z-index: 11;
+            transition: 0.8s; filter: drop-shadow(0 0 10px #000);
+        }
+
+        /* الصور */
+        .photo-box {
+            position: absolute; width: 90px; top: 25%; z-index: 2;
+            transition: 1.2s; pointer-events: none;
+        }
+        .photo-box img {
+            width: 90px; height: 90px; border-radius: 50%;
+            border: 3px solid white; filter: blur(12px); transition: 0.8s;
+        }
+        .label { display: block; font-size: 13px; color: var(--gold); opacity: 0; margin-bottom: 5px; font-weight: bold; }
+        .left { left: 8%; } .right { right: 8%; }
+
+        /* منطقة الإدخال */
+        #passFields {
+            margin-top: 20px; padding: 25px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 25px; width: 85%; max-width: 320px;
+            z-index: 5; border: 1px solid rgba(214, 48, 49, 0.3);
+        }
+        
+        .birthday-title { color: var(--gold); font-size: 19px; margin-bottom: 15px; font-weight: bold; }
+
+        input {
+            width: 65px; padding: 12px; margin: 5px; border-radius: 12px;
+            border: none; text-align: center; font-size: 22px; font-weight: bold;
+            background: #fff; color: #000;
+        }
+        
+        button {
+            background: var(--red); color: white; border: none;
+            padding: 14px 40px; border-radius: 30px; cursor: pointer;
+            font-weight: bold; margin-top: 20px; font-size: 16px;
+            box-shadow: 0 5px 20px rgba(214, 48, 49, 0.4);
+        }
+
+        /* صفحة الرسالة */
+        #letterPage { overflow-y: auto; padding-bottom: 50px; display: none; }
+        #letterPage.active { display: block; }
+        .letter-header-img {
+            width: 100%; height: 280px; object-fit: cover;
+            border-bottom: 5px solid var(--red); margin-bottom: 25px;
+        }
+        .letter-content {
+            padding: 25px; line-height: 1.9; font-size: 21px;
+            text-align: right; direction: rtl; white-space: pre-line;
+            max-width: 600px; margin: auto; color: #eee;
+        }
+
+        /* أنيميشن الفتح */
+        .opened .heart-left { transform: translateX(-280px) rotate(-20deg); opacity: 0; }
+        .opened .heart-right { transform: translateX(280px) rotate(20deg); opacity: 0; }
+        .opened .chain-wrapper { transform: scale(1.5); opacity: 0; }
+        .opened .main-lock { transform: scale(0) rotate(360deg); opacity: 0; }
+        .opened .photo-box img { filter: blur(0); }
+        .opened .label { opacity: 1; }
+        .opened .photo-box { pointer-events: all; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" src="https://files.catbox.moe/xsm195.mp3" loop></audio>
+
+    <div id="mainPage" class="page active">
+        <div class="heart-container" id="heartContainer">
+            <div class="chain-wrapper" id="chain">
+                <div class="chain-link"></div>
+                <div class="chain-link"></div>
+                <div class="chain-link"></div>
+                <div class="chain-link"></div>
+                <div class="chain-link"></div>
+                <div class="chain-link"></div>
+            </div>
+            <div class="main-lock" id="lock">🔒</div>
+
+            <svg class="heart-svg" viewBox="0 0 32 29.6">
+                <path class="heart-path heart-left" d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2" />
+                <path class="heart-path heart-right" d="M16,29.6c6.5-9.3,16-11.9,16-21.2c0-4.6-3.8-8.4-8.4-8.4c-3.4,0-6.3,2.7-7.6,5.6" />
+            </svg>
+
+            <div class="photo-box left" onclick="goToLetter('ألين')">
+                <span class="label"> ألين</span>
+                <img src="https://files.catbox.moe/hc7iio.jpg">
+            </div>
+            <div class="photo-box right" onclick="goToLetter('إسراء')">
+                <span class="label"> إسراء</span>
+                <img src="https://files.catbox.moe/ypsz9o.jpg">
+            </div>
+        </div>
+
+        <div id="passFields">
+            <div class="birthday-title">تاريخ ميلاد ألين</div>
+            <div style="direction: ltr;">
+                <input type="number" id="day" placeholder="يوم" inputmode="numeric">
+                <input type="number" id="month" placeholder="شهر" inputmode="numeric">
+            </div>
+            <button onclick="unlock()">فتح القفل</button>
+        </div>
+    </div>
+
+    <div id="letterPage" class="page">
+        <img id="headerImg" class="letter-header-img" src="">
+        <h2 id="letterTitle" style="color: var(--gold); padding: 0 20px; font-size: 28px;"></h2>
+        <div class="letter-content" id="letterBody"></div>
+    </div>
+
+    <script>
+        // نظام الرجوع بالهاتف
+        window.onpopstate = function() { goBack(); };
+
+        function unlock() {
+            const d = document.getElementById('day').value;
+            const m = document.getElementById('month').value;
+
+            if(d == "1" && m == "11") {
+                document.getElementById('heartContainer').classList.add('opened');
+                document.getElementById('passFields').style.display = 'none';
+                
+                const music = document.getElementById('bgMusic');
+                music.play().catch(e => console.log("Music error"));
+            } else {
+                alert("التاريخ غير صحيح يا بطل");
+            }
+        }
+
+        function goToLetter(name) {
+            history.pushState({page: 'letter'}, "");
+            document.getElementById('mainPage').classList.remove('active');
+            document.getElementById('letterPage').classList.add('active');
+            document.getElementById('letterTitle').innerText = "  " + name;
+
+            if(name === 'إسراء') {
+                document.getElementById('headerImg').src = "https://files.catbox.moe/ypsz9o.jpg";
+                document.getElementById('letterBody').innerText = `يمكن انتى متعرفنيش خالص ولاا شفتينى ولاا انا شفتك بس معرفش اول مره شوف صورتك اي شدنى انى اكلمك عارف ان احنا صحاب و مينفعش اكتر من صحاب بس بجد دى هتبق حاجه حلوه بنسبالى انى اكلمك كل يوم و تبقى موجوده فى يومى مكنتش حابب اقرب لى اخصر انى اشوفك من بعيد بس من حظى لما قرب طلع احسن بكتير و عارف انى متلغبط و بعك فى كلامى بس مش عارف ارتبه هو طالع كده مستنى ردك`;
+            } else {
+                document.getElementById('headerImg').src = "https://files.catbox.moe/hc7iio.jpg";
+                document.getElementById('letterBody').innerText = `فيها كتير منك مش جماك و حبك الى يخش القلب منغير ما تتعرف يبختها بيكى انها فى حياتك و يبختك بيها انك عندك حته تشبهك كنت اتمنى اعرف كتير عنها منك و تحكيلى بس الى اعرفو انها فى حنان و جمال امها و ده احلى ما فيها`;
+            }
+            window.scrollTo(0,0);
+        }
+
+        function goBack() {
+            document.getElementById('letterPage').classList.remove('active');
+            document.getElementById('mainPage').classList.add('active');
+        }
+    </script>
+</body>
+</html>
